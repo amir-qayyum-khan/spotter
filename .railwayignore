@@ -1,0 +1,7 @@
+.mentor
+**/node_modules
+**/__pycache__
+**/.venv
+frontend/dist
+*.pdf
+.env

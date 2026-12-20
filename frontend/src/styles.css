@@ -1,0 +1,160 @@
+:root {
+  color: #1c1915;
+  background: #f4f0e8;
+  font-family: "Segoe UI", sans-serif;
+  line-height: 1.4;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 3rem;
+}
+
+.map {
+  height: 28rem;
+  margin-top: 1.5rem;
+  border: 1px solid #c9c1b4;
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+.map .leaflet-container {
+  height: 100%;
+  width: 100%;
+}
+
+.slider {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 0.9rem;
+  font-weight: 600;
+}
+
+.slider input[type="range"] {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+h1 {
+  margin: 0 0 0.25rem;
+  font-size: 1.75rem;
+}
+
+header p,
+.hint {
+  margin: 0.25rem 0 0;
+  color: #5c564c;
+}
+
+form {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.35rem;
+  font-weight: 600;
+}
+
+input {
+  font: inherit;
+  font-weight: 400;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid #c9c1b4;
+  border-radius: 0.4rem;
+  background: #fff;
+}
+
+.matches {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #c9c1b4;
+  border-radius: 0.4rem;
+  background: #fff;
+}
+
+.matches button {
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  padding: 0.5rem 0.65rem;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.matches button span {
+  display: block;
+  color: #5c564c;
+  font-weight: 400;
+}
+
+.matches button:hover {
+  background: #f7f1e4;
+}
+
+form > button {
+  font: inherit;
+  font-weight: 600;
+  padding: 0.65rem 1rem;
+  border: 0;
+  border-radius: 0.4rem;
+  background: #1c1915;
+  color: #fff;
+  cursor: pointer;
+}
+
+form > button:disabled {
+  background: #8a8276;
+  cursor: not-allowed;
+}
+
+.banner,
+.error {
+  margin-top: 1rem;
+  color: #7a3419;
+}
+
+.routes {
+  list-style: none;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.routes li {
+  padding: 0.9rem 1rem;
+  background: #fff;
+  border: 1px solid #c9c1b4;
+  border-radius: 0.5rem;
+}
+
+.routes .recommended {
+  border-color: #2f6b4f;
+  box-shadow: inset 3px 0 0 #2f6b4f;
+}
+
+.routes h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.routes p {
+  margin: 0.3rem 0;
+}
+
+.routes ul {
+  margin: 0.4rem 0 0;
+  padding-left: 1.1rem;
+}

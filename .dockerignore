@@ -1,0 +1,9 @@
+.git
+.mentor
+**/node_modules
+**/__pycache__
+**/.venv
+frontend/dist
+*.pdf
+*.sqlite3
+.env
