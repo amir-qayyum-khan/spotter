@@ -6,6 +6,7 @@ band around the returned routes.
 """
 
 import json
+import logging
 from urllib.error import URLError
 
 from django.conf import settings
@@ -16,8 +17,11 @@ from routing import search_routes
 from spotter.corridor import corridor_payload, parse_lines
 from spotter.geocode import geocode
 from spotter.trip import parse_trip, routes_payload
+from spotter.rate_limit import rate_limited
 from spotter.truck_route import truck_routes
 from spotter.weather import weather_at
+
+logger = logging.getLogger(__name__)
 
 
 def spa(_request: HttpRequest) -> HttpResponse:
@@ -41,6 +45,7 @@ def health(_request: HttpRequest) -> JsonResponse:
     return JsonResponse({"status": "ok"})
 
 
+@rate_limited("geocode")
 def geocode_place(request: HttpRequest) -> JsonResponse:
     """Look up a place name.
 
@@ -52,7 +57,8 @@ def geocode_place(request: HttpRequest) -> JsonResponse:
     """
     try:
         results = geocode(request.GET.get("q", ""))
-    except (URLError, TimeoutError, json.JSONDecodeError):
+    except (URLError, TimeoutError, json.JSONDecodeError) as error:
+        logger.warning("geocode upstream failure: %s", error)
         return JsonResponse(
             {"results": [], "error": "geocoder unavailable"},
             status=502,
@@ -61,6 +67,7 @@ def geocode_place(request: HttpRequest) -> JsonResponse:
 
 
 @csrf_exempt
+@rate_limited("trip")
 def trip(request: HttpRequest) -> JsonResponse:
     """Search up to three routes.
 
@@ -91,12 +98,14 @@ def trip(request: HttpRequest) -> JsonResponse:
             truck_routes,
             weather_at,
         )
-    except (RuntimeError, URLError, TimeoutError, LookupError):
+    except (RuntimeError, URLError, TimeoutError, LookupError) as error:
+        logger.warning("trip upstream failure: %s", error)
         return JsonResponse({"error": "route service unavailable"}, status=502)
     return JsonResponse({"routes": routes_payload(branches)})
 
 
 @csrf_exempt
+@rate_limited("corridor")
 def corridor(request: HttpRequest) -> JsonResponse:
     """Score the weather band around the route lines.
 
@@ -116,6 +125,7 @@ def corridor(request: HttpRequest) -> JsonResponse:
         return JsonResponse({"error": "invalid corridor"}, status=400)
     try:
         payload = corridor_payload(lines)
-    except (URLError, TimeoutError, LookupError, json.JSONDecodeError):
+    except (URLError, TimeoutError, LookupError, json.JSONDecodeError) as error:
+        logger.warning("corridor upstream failure: %s", error)
         return JsonResponse({"error": "weather service unavailable"}, status=502)
     return JsonResponse(payload)

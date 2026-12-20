@@ -13,6 +13,8 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 import os
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 FRONTEND_DIST = BASE_DIR.parent / "frontend" / "dist"
@@ -21,13 +23,39 @@ FRONTEND_DIST = BASE_DIR.parent / "frontend" / "dist"
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
-# Local runs keep the generated key. A public host must set DJANGO_SECRET_KEY.
-SECRET_KEY = os.environ.get(
-    "DJANGO_SECRET_KEY",
-    "django-insecure-xyz_)=q#-1ih8z9_49(d-ijuf^2@-1i#m_99x(y58%&#i#s0x$",
+_INSECURE_DEV_SECRET = (
+    "django-insecure-xyz_)=q#-1ih8z9_49(d-ijuf^2@-1i#m_99x(y58%&#i#s0x$"
 )
 
-DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
+
+def _is_railway_host() -> bool:
+    """True when the process runs on Railway."""
+    return bool(
+        os.environ.get("RAILWAY_ENVIRONMENT")
+        or os.environ.get("RAILWAY_PROJECT_ID")
+        or os.environ.get("RAILWAY_SERVICE_ID")
+    )
+
+
+def _debug_enabled() -> bool:
+    """Local dev defaults to debug on; Railway defaults to off."""
+    if "DJANGO_DEBUG" in os.environ:
+        return os.environ.get("DJANGO_DEBUG", "0").strip() == "1"
+    return not _is_railway_host()
+
+
+DEBUG = _debug_enabled()
+
+# Local runs may keep the generated key. Production and Railway must set their own.
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", _INSECURE_DEV_SECRET).strip()
+_production_like = (not DEBUG) or _is_railway_host()
+if _production_like and (
+    not os.environ.get("DJANGO_SECRET_KEY", "").strip()
+    or SECRET_KEY == _INSECURE_DEV_SECRET
+):
+    raise ImproperlyConfigured(
+        "Set DJANGO_SECRET_KEY to a unique value when DJANGO_DEBUG=0 or on Railway."
+    )
 
 ALLOWED_HOSTS = [
     host.strip()
@@ -148,5 +176,29 @@ WHITENOISE_ROOT = FRONTEND_DIST
 MAILERS = {
     'default': {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+    },
+}
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "simple": {
+            "format": "{levelname} {name}: {message}",
+            "style": "{",
+        },
+    },
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+            "formatter": "simple",
+        },
+    },
+    "root": {
+        "handlers": ["console"],
+        "level": "INFO",
+    },
+    "loggers": {
+        "spotter": {"level": "INFO", "propagate": True},
     },
 }

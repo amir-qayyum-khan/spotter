@@ -2,13 +2,22 @@
 
 Spotter helps a truck driver pick a safer route. Enter an origin, a destination, a departure time, and the load in pounds. The app builds up to three truck routes, scores weather along each road, recommends one route, and draws the trip on a map with a 48-hour corridor slider.
 
+## Live demo
+
+- **Deployed app:** https://spotter-production-53ed56ee.up.railway.app/
+- **Walkthrough video (Loom):** _paste your Loom link here before submission_
+
+A spoken demo script is in [WALKTHROUGH.md](WALKTHROUGH.md).
+
 ## What you need
 
 - Python 3.12 or newer
 - Node.js 20 or newer
 - An OpenRouteService API key
 
-Place search and weather use Open-Meteo. Those calls need no key. Truck roads use OpenRouteService. The key stays in Django's environment. The browser never sees it.
+Place search and weather use Open-Meteo. Those calls need no key. Truck roads use OpenRouteService (HeiGIT). The key stays in Django's environment. The browser never sees it.
+
+On the host, set `ORS_API_KEY` or `OPENROUTESERVICE_API_KEY`. Railway logs will show a clear message if the key is missing.
 
 ## Run it
 
@@ -35,7 +44,7 @@ Open `http://127.0.0.1:5173/`.
 
 The page talks to Vite. Vite forwards `/api` to Django on port 8001 and strips the prefix, so Django keeps `/geocode/`, `/trip/`, and `/corridor/`.
 
-If `ORS_API_KEY` is missing, Find routes shows that the route service is unavailable. Place search still works.
+If the routing key is missing, Find routes shows that the route service is unavailable. Place search still works.
 
 On a disk that cannot create npm command links:
 
@@ -43,6 +52,12 @@ On a disk that cannot create npm command links:
 npm install --no-bin-links
 npm run dev
 ```
+
+## Production notes
+
+- Set `DJANGO_SECRET_KEY` and `DJANGO_DEBUG=0` on the host. Railway must not use the checked-in dev secret.
+- Django applies light per-IP rate limits on `/trip/`, `/corridor/`, and `/geocode/` to protect the OpenRouteService free quota. Excess traffic gets HTTP 429 with `{"error": "rate limit exceeded"}`.
+- Upstream routing failures are logged on the server (status and trimmed message, no API key). Clients still see `{"error": "route service unavailable"}`.
 
 ## How a trip is scored
 
@@ -65,9 +80,11 @@ Departure times from the form have no timezone. Django treats them as UTC.
 
 ## Map and corridor
 
-The map draws every returned route, the checkpoints, risk levels, and ETAs. The recommended route is the thicker green line.
+The map draws every returned route, the checkpoints, risk levels, and ETAs. The recommended route is the thicker green line. Checkpoint popups show level, causes, ETA, and miles ahead.
 
 After the routes arrive, the page asks Django once for corridor weather. Django samples points along each route and 20 miles to either side, then scores the next 48 hours from the current UTC hour. Those colors use the weather tables only. The load does not change them. The slider only picks which stored hour to draw.
+
+Map and data attributions appear under the map: OpenStreetMap, Open-Meteo (CC BY 4.0), and openrouteservice / HeiGIT.
 
 ## API
 
@@ -78,6 +95,4 @@ After the routes arrive, the page asks Django once for corridor weather. Django 
 | POST | `/trip/` | Route search |
 | POST | `/corridor/` | 48-hour corridor bands |
 
-## Walkthrough
-
-A spoken demo script is in [WALKTHROUGH.md](WALKTHROUGH.md).
+Public proxy endpoints may return HTTP 429 when per-IP rate limits are exceeded.
