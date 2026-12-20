@@ -41,10 +41,11 @@ export function TripMap({ routes, corridor, hour }) {
   });
 
   return (
-    <div className="map">
+    <div className="map-stack">
+      <div className="map">
       <MapContainer center={[39.5, -98.35]} zoom={4} scrollWheelZoom>
         <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+          attribution={MAP_ATTRIBUTION}
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
         <FitRoutes routes={routes} />
@@ -53,7 +54,30 @@ export function TripMap({ routes, corridor, hour }) {
           <RouteLayer key={route.name} route={route} colorIndex={index} />
         ))}
       </MapContainer>
+      </div>
+      <p className="attributions">
+        <AttributionLinks />
+      </p>
     </div>
+  );
+}
+
+const MAP_ATTRIBUTION =
+  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · ' +
+  'Weather <a href="https://open-meteo.com/">Open-Meteo</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>) · ' +
+  'Routes <a href="https://openrouteservice.org/">openrouteservice</a> / ' +
+  '<a href="https://heigit.org/">HeiGIT</a>';
+
+function AttributionLinks() {
+  return (
+    <>
+      &copy;{" "}
+      <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · Weather{" "}
+      <a href="https://open-meteo.com/">Open-Meteo</a> (
+      <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>) · Routes{" "}
+      <a href="https://openrouteservice.org/">openrouteservice</a> /{" "}
+      <a href="https://heigit.org/">HeiGIT</a>
+    </>
   );
 }
 

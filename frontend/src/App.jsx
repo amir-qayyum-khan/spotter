@@ -53,6 +53,10 @@ export function App() {
         }),
       });
       const body = await response.json();
+      if (response.status === 429) {
+        setMessage("Too many route searches. Wait a minute and try again.");
+        return;
+      }
       if (response.status === 502) {
         setMessage("The route service is unavailable.");
         return;
@@ -82,6 +86,10 @@ export function App() {
           lines: nextRoutes.map((route) => route.line),
         }),
       });
+      if (response.status === 429) {
+        setHeatMessage("Too many corridor requests. Wait a minute and try again.");
+        return;
+      }
       if (!response.ok) {
         setHeatMessage("Corridor weather is unavailable.");
         return;

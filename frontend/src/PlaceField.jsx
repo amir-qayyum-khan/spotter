@@ -25,7 +25,10 @@ export function PlaceField({ label, selected, onSelect }) {
     const timer = setTimeout(() => {
       const query = new URLSearchParams({ q: text.trim() });
       fetch(`${API_BASE}/geocode/?${query}`)
-        .then((response) => {
+        .then(async (response) => {
+          if (response.status === 429) {
+            throw new Error("Place search rate limit exceeded");
+          }
           if (!response.ok) {
             throw new Error("Place search is unavailable");
           }
@@ -38,12 +41,16 @@ export function PlaceField({ label, selected, onSelect }) {
           setMatches(body.results ?? []);
           setError("");
         })
-        .catch(() => {
+        .catch((reason) => {
           if (cancelled) {
             return;
           }
           setMatches([]);
-          setError("Place search is unavailable");
+          const message =
+            reason instanceof Error && reason.message.includes("rate limit")
+              ? "Too many place searches. Wait a minute."
+              : "Place search is unavailable";
+          setError(message);
         });
     }, 300);
 

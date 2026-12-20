@@ -15,12 +15,22 @@ main {
   padding: 2rem 1.25rem 3rem;
 }
 
+.map-stack {
+  margin-top: 1.5rem;
+}
+
 .map {
   height: 28rem;
-  margin-top: 1.5rem;
   border: 1px solid #c9c1b4;
   border-radius: 0.5rem;
   overflow: hidden;
+}
+
+.attributions {
+  margin: 0.45rem 0 0;
+  font-size: 0.78rem;
+  color: #5c564c;
+  line-height: 1.35;
 }
 
 .map .leaflet-container {
